@@ -1,0 +1,27 @@
+{
+  "format": 4,
+  "body": "moon",
+  "radius": 1737400.0,
+  "tileTexels": 256,
+  "tileBorder": 4,
+  "layers": {
+    "height": {
+      "maxLevel": 4
+    },
+    "albedo": {
+      "maxLevel": 4
+    },
+    "horizon": {
+      "maxLevel": 2,
+      "minTexels": 2
+    }
+  },
+  "minHeight": -9119.65625,
+  "maxHeight": 10767.0224609375,
+  "tiles": {
+    "path": "tiles/{level}/{face}/{i}-{j}.bin",
+    "count": 2046,
+    "bytes": 170335624,
+    "build": "9bbcea1227ff"
+  }
+}
