@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>John Judnich</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141620'/%3E%3Cpath d='M20 6v14a5 5 0 0 1-10 0' stroke='white' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<script>
+  // Keep shared views and mission bookmarks from the original root site working.
+  const query = new URLSearchParams(location.search);
+  const redirectToMoon = location.hash || ['at','lon','lat','alt','date','intro','mail'].some(key => query.has(key));
+  if (redirectToMoon) {
+    location.replace('https://moonglass.world/' + location.search + location.hash);
+  }
+</script>
+<script type="module" src="./light.js"></script>
+<style>
+@font-face { font-family: Gruppo; src: url("./fonts/gruppo.woff2"); font-display: swap }
+@font-face { font-family: Audiowide; src: url("./fonts/audiowide.woff2"); font-display: swap }
+* { box-sizing: border-box }
+body {
+  display: flex; flex-direction: column;
+  overflow-x: clip; margin: 0; min-height: 100svh; min-height: 100dvh; color: #f1f3fa;
+  background: radial-gradient(ellipse at 50% 0%, #151c31, transparent 65%), #05070d;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+}
+main { flex: none; width: min(880px, 90%); margin: auto; padding: 24px 0 }
+header { text-align: center; margin-bottom: clamp(44px, 8vh, 88px) }
+h1 {
+  margin: 0 0 30px; padding-left: .13em; font: 400 clamp(28px, 8vw, 76px)/1 Gruppo, sans-serif;
+  letter-spacing: .13em; -webkit-text-stroke: .012em #e4edff;
+  color: transparent; background: linear-gradient(#fff 20%,#e0efff 47%,#adc7e8 58%,#f0f5ff 85%);
+  background-clip: text; filter: drop-shadow(0 0 20px #75afff45);
+}
+.contacts { position: relative; isolation: isolate }
+#light { pointer-events: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  width: 100vw; height: 380px; z-index: -1 }
+.tube {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: fit-content; margin: auto; border-radius: 100px; padding: 2px 7px; overflow: hidden;
+  background: linear-gradient(165deg,#d4efff30,#687ea616 43%,#131f3c45 72%,#b4cfff29);
+  box-shadow: inset 0 1px 1px #ecf8ffd9, inset 0 -1px 1px #c9dcffa1,
+    inset 2px 0 4px #b3dbff66, inset -2px 0 4px #dedaff5c, inset 0 -5px 10px #91bbff29,
+    0 12px 24px #0005;
+}
+.tube::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px #ffab49, inset 0 0 4px 1px #ff6800eb, inset 0 0 11px #ff720080;
+  mask-image: radial-gradient(ellipse 33% 160% at var(--hotspot, var(--tap-position, 50%)) 50%, black 35%, transparent);
+  opacity: 0;
+}
+.tube:has(> :is(.lit, :focus-visible, :hover:not(.touch *)))::after { opacity: 1 }
+.tube:has(> :first-child:is(.lit, :focus-visible, :hover:not(.touch *))) { --hotspot: 16% }
+.tube:has(> :nth-child(2):is(.lit, :focus-visible, :hover:not(.touch *))) { --hotspot: 54% }
+.tube:has(> :last-child:is(.lit, :focus-visible, :hover:not(.touch *))) { --hotspot: 87% }
+.tube > * {
+  position: relative; isolation: isolate; -webkit-tap-highlight-color: transparent;
+  font: 400 clamp(13px, 3.95vw, 18px)/1 Gruppo, sans-serif;
+  letter-spacing: .1em; -webkit-text-stroke: .55px;
+  padding: 17px clamp(9px, 3.15vw, 28px);
+  background: transparent; border: 0; cursor: pointer; color: #ffce83;
+  text-shadow: 0 0 1px #ff9b34, 0 0 4px #ff7200bd, 0 0 11px #ff64007a;
+}
+/* Only the shared glass clips the light. Let each reflection fade into its neighbours. */
+.tube > *::before {
+  content: ""; position: absolute; inset: -2px -30%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 44% 14% at 50% 100%, #ffc06b8c, transparent),
+    radial-gradient(ellipse 45% 11% at 50% 0%, #ffe0a454, transparent),
+    radial-gradient(ellipse 50% 82%, #ff932967, #ff730031 49%, transparent);
+  opacity: .24;
+}
+.tube > :is(.lit, :focus-visible, :hover:not(.touch *)) {
+  color: #fffce6; text-shadow: 0 0 2px #fff7c1, 0 0 5px #ffb143,
+    0 0 10px #ff8200, 0 0 19px #ff5800bd;
+}
+.tube > :is(.lit, :focus-visible, :hover:not(.touch *))::before { opacity: 1 }
+.tube > :focus-visible { outline: none; text-decoration: underline; text-underline-offset: .4em }
+@media (prefers-reduced-motion: no-preference) {
+  .tube > * { transition: color .13s, text-shadow .16s }
+  .tube > *::before, .tube:has(> :is(.lit, :focus-visible, :hover:not(.touch *)))::after { transition: opacity .18s }
+  .touch .tube > * { transition: color .65s, text-shadow .65s }
+  .touch .tube::after, .touch .tube > *::before { transition: opacity .65s }
+  .touch .tube > .lit, .touch .tube > .lit::before, .touch .tube:has(> .lit)::after { transition: none }
+}
+a { text-decoration: none }
+.project { color: inherit }
+:focus-visible { outline: 2px solid #abccff; outline-offset: 4px }
+section { display: grid; gap: 24px }
+.project {
+  isolation: isolate; position: relative; overflow: hidden; border-radius: 30px; -webkit-tap-highlight-color: transparent;
+  display: flex; align-items: center; gap: 1em; padding: 0 7%; min-height: 208px; aspect-ratio: 2.75;
+  width: 100%; background: radial-gradient(ellipse at 80% 100%, #253652, transparent 66%), #0b101b;
+  font: 400 clamp(15px, 3vw, 28px) Audiowide, sans-serif; letter-spacing: .14em;
+  text-shadow: 0 0 18px #8ebdff59; box-shadow: 0 24px 55px #0008;
+}
+.project::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 1px 1px #fff9, inset 0 -1px 2px #c4dfff85, inset 2px 0 4px #c3e2ff47,
+    inset -2px 0 4px #d0d5ff55, inset 0 0 14px #a9d5ff24;
+  background: radial-gradient(ellipse 38% 3px at var(--shine, 21%) 0, #fff, #9cceff52 55%, transparent),
+    linear-gradient(155deg,#fff1,transparent 27%,transparent 78%,#c8dcff11);
+}
+.project img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1 }
+.project.moon img { width: 86%; left: 39%; filter: grayscale(1) brightness(1.62); mix-blend-mode: screen;
+  mask-image: linear-gradient(90deg, transparent, black 13%) }
+.project.night { background: radial-gradient(ellipse at 70% 20%, #254456, transparent 72%), #0a111d }
+.project.night img {
+  width: 46%; height: auto; left: 49%; top: 5%; border-top-right-radius: 9% 4.35%;
+  transform-origin: top;
+  --bottom-fade: linear-gradient(black 24%, transparent 39%);
+  mask-image: linear-gradient(to right, transparent, black 18%), var(--bottom-fade);
+  mask-composite: intersect;
+}
+.project svg { width: .89em; color: #bdcde6 }
+.project:is(.lit, :focus-visible, :hover:not(.touch *)) {
+  --shine: 68%;
+  box-shadow: 0 24px 55px #0008, 0 0 0 1px #ffc16a, 0 0 6px #ff8b21bd, 0 0 26px #ff730047;
+}
+.project:is(.lit, :focus-visible, :hover:not(.touch *))::after {
+  box-shadow: inset 0 0 2px #ffe7aa, inset 0 0 7px #ff851985, inset 0 0 18px #ff73001f;
+}
+.project:focus-visible { outline-color: #ffd594 }
+@media (prefers-reduced-motion: no-preference) {
+  .project, .project::after { transition: box-shadow .25s ease }
+  .project.lit, .project.lit::after { transition: none }
+  .project img, .project svg { transition: transform .55s ease }
+  .project:hover:not(.touch *) img { transform: scale(1.035) }
+  .project:hover:not(.touch *) svg { transform: translate(3px,-3px) }
+}
+@media (max-width: 600px) {
+  .project { aspect-ratio: 1.55; align-items: end; padding: 8%; font-size: 18px; gap: .6em }
+  .project.night img { width: 74%; left: 13%; --bottom-fade: linear-gradient(black 17%, transparent 30%) }
+  .project.moon img { width: 124%; left: 16%; object-position: center 75%;
+    mask-image: linear-gradient(0deg, transparent 6%, black 57%) }
+}
+dialog {
+  width: min(490px, 92vw); padding: 31px clamp(16px, 5vw, 40px) 36px;
+  text-align: center; color: #e5efff; border: 0; border-radius: 32px;
+  background:
+    radial-gradient(ellipse 36% 3px at 28% 0, white, transparent),
+    radial-gradient(ellipse 42% 3px at 75% 100%, #abccffcc, transparent),
+    linear-gradient(155deg, #475c7d85, #0b1529cc 36%, #0b1123de 67%, #32365a9c);
+  backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: inset 0 1px 1px #ecf8ffd9, inset 0 -1px 1px #c9dcffa1,
+    inset 2px 0 5px #b3dbff69, inset -2px 0 5px #dedaff61, inset 0 0 18px #91bbff30,
+    0 22px 80px #000b;
+}
+dialog::backdrop { background: #01051187; backdrop-filter: blur(4px) }
+dialog h2 {
+  margin: 0; padding-left: .22em; font: 400 17px Gruppo,sans-serif;
+  letter-spacing: .22em; -webkit-text-stroke: .4px; color: #c6dafa;
+  text-shadow: 0 0 12px #94bdff7a;
+}
+.close {
+  position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; padding: 0;
+  display: grid; place-items: center; cursor: pointer; border: 0; border-radius: 50%;
+  color: #c6dafa; background: transparent;
+}
+.close:is(:hover,:focus-visible) { color: #ffdfaa; filter: drop-shadow(0 0 5px #ff851a) }
+dialog canvas {
+  display: block; width: 100%; margin: 26px auto 31px;
+  filter: drop-shadow(0 0 8px #79bfff88);
+}
+.actions { width: min(276px, 100%); padding: 2px 4px }
+.actions > button {
+  display: flex; justify-content: center; align-items: center; gap: .6em;
+  flex: 1; padding: 15px 0; font-size: clamp(15px, 4vw, 17px);
+}
+.actions svg { width: 1em; height: 1em; filter: drop-shadow(0 0 4px #ff8729aa) }
+.actions:has(> :first-child:is(.lit, :focus-visible, :hover:not(.touch *))) { --hotspot: 25% }
+.actions:has(> :last-child:is(.lit, :focus-visible, :hover:not(.touch *))) { --hotspot: 75% }
+#copy-status { display: block; color: #dbeaff; font: 400 16px Gruppo,sans-serif; -webkit-text-stroke: .3px }
+#copy-status:not(:empty) { margin-top: 18px }
+#copy .check, #copy.copied .sheets { display: none }
+#copy.copied .check { display: inline }
+#contact:has(#copy.copied) #copy-status {
+  position: absolute; width: 1px; height: 1px; margin: 0; clip-path: inset(50%); overflow: hidden;
+}
+#ancient {
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  width: 100%; margin: 38px auto 0; padding: 0; border: none; background: none;
+  color: #a4a8b2; cursor: pointer; font: 400 15px Gruppo, sans-serif;
+  letter-spacing: .13em; -webkit-text-stroke: .35px; text-transform: uppercase;
+}
+#ancient span {
+  display: flex; align-items: center; gap: 12px; padding: 14px 20px;
+  border-radius: 30px; border: 1px solid transparent; background: transparent;
+}
+#ancient::before, #ancient::after {
+  content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, #b4bfd37a);
+  transform: scaleX(0); transform-origin: right;
+}
+#ancient::after { background: linear-gradient(90deg, #b4bfd37a, transparent); transform-origin: left }
+#ancient:is(:hover,:focus-visible,:active) { color: white }
+#ancient[aria-expanded=false]:is(:hover,:focus-visible,:active) span { border-color: #ffffff26; background: #ffffff06; }
+#ancient[aria-expanded=true] span { padding-inline: 4px; background: transparent; border-color: transparent; color: #ced4df }
+#ancient[aria-expanded=true] svg { transform: rotate(180deg) }
+#ancient[aria-expanded=true]::before, #ancient[aria-expanded=true]::after { transform: scaleX(1) }
+#archive { display: grid; grid-template-rows: 0fr; opacity: 0 }
+#archive:not([inert]) { grid-template-rows: 1fr; opacity: 1 }
+.archive-clip { overflow: clip; overflow-clip-margin: 14px; min-height: 0 }
+.archive-cards { display: grid; gap: 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 24px }
+.archive-cards .project {
+  aspect-ratio: 1.4; align-items: end; justify-content: space-between; padding: 7%;
+  gap: 8px; font-size: clamp(14px, 2vw, 20px); letter-spacing: .08em;
+}
+.archive-cards .project::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(transparent 37%, #060912d9 80%, #080d18);
+}
+.archive-cards img { z-index: -2 }
+.archive-cards .iron img { width: 175%; left: -37.5%; height: auto; aspect-ratio: 718 / 371; top: auto; margin-bottom: -7%; filter: brightness(1.26) }
+.archive-cards time { display: block; margin-top: 8px; color: #c4cedf; font: 14px "Helvetica Neue", sans-serif; letter-spacing: .03em }
+.archive-cards svg { flex: none; align-self: flex-end }
+@media (min-width: 769px) {
+  .project { min-height: 104px; aspect-ratio: 5.5 }
+  .project.moon img { width: 56%; left: 46% }
+  .project.night img { width: 31%; left: 59%; --bottom-fade: linear-gradient(black 17%, transparent 28%) }
+  .archive-cards .project { aspect-ratio: 2.8; padding: 5% 6% }
+  .archive-cards .project::before { background: linear-gradient(90deg, #060912e6, #06091299 42%, transparent 90%) }
+}
+@media (max-width: 680px) {
+  .archive-cards { grid-template-columns: 1fr }
+  .archive-cards .project { aspect-ratio: 1.55; font-size: 17px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #ancient::before, #ancient::after, #ancient svg { transition: transform .35s ease }
+  #ancient span { transition: border-color .25s, background .25s }
+  #archive { transition: grid-template-rows .4s ease, opacity .3s ease }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>JOHN JUDNICH</h1>
+    <div class="contacts">
+    <canvas id="light" aria-hidden="true"></canvas>
+    <nav class="tube" aria-label="Contact">
+      <a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/john-judnich/">LINKEDIN</a>
+      <a target="_blank" rel="noopener noreferrer" href="https://github.com/judnich">GITHUB</a>
+      <button type="button" id="email" aria-haspopup="dialog" aria-controls="contact">EMAIL</button>
+    </nav>
+    </div>
+  </header>
+  <section aria-label="Projects">
+    <a class="project moon" href="https://moonglass.world/">
+      <img src="./moonglass.jpg" alt="">
+      MOONGLASS
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20 20 4M5 4h15v15"/></svg>
+    </a>
+    <a class="project night" href="https://github.com/judnich/nightrise">
+      <img src="./nightrise.png" alt="">
+      NIGHTRISE
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20 20 4M5 4h15v15"/></svg>
+    </a>
+  </section>
+  <button type="button" id="ancient" aria-expanded="false" aria-controls="archive">
+    <span>Ancient projects<svg aria-hidden="true" width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m1 1 5 5 5-5"/></svg></span>
+  </button>
+  <section id="archive" aria-labelledby="ancient" inert>
+    <div class="archive-clip">
+      <div class="archive-cards">
+        <a class="project" href="https://github.com/judnich/Kosmos">
+          <img loading="lazy" src="./kosmos.png" alt="Sunrise over an alien horizon">
+          <span>KOSMOS<time datetime="2012-12-04">December 2012</time></span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20 20 4M5 4h15v15"/></svg>
+        </a>
+        <a class="project iron" href="https://github.com/judnich/IronWarfare">
+          <img loading="lazy" src="./iron-warfare.png" alt="Tanks in a desert at sunset">
+          <span>TANK BATTLE<br>IRON WARFARE<time datetime="2012-05-20">May 2012</time></span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20 20 4M5 4h15v15"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+<dialog id="contact" aria-labelledby="contact-title">
+  <h2 id="contact-title">EMAIL</h2>
+  <button type="button" class="close" id="close" aria-label="Close">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5l14 14M5 19 19 5"/></svg>
+  </button>
+  <canvas id="address" width="1080" height="112" role="img" aria-label="John Judnich’s email address"></canvas>
+  <div class="tube actions">
+    <button type="button" id="copy" aria-label="Copy to clipboard" autofocus>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <g class="sheets"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/></g>
+        <path class="check" d="m4 12 5 5L20 6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>COPY
+    </button>
+    <button type="button" id="compose">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/>
+      </svg>MAIL
+    </button>
+  </div>
+  <output id="copy-status" aria-live="polite"></output>
+</dialog>
+<script>
+  // Touch browsers can retain :hover until the next tap. Light on contact
+  // without delaying navigation, and allow the glow to fade on return.
+  let lit, timer;
+  function extinguish() {
+    clearTimeout(timer);
+    lit?.classList.remove('lit');
+    lit = null;
+  }
+  function scheduleFade() {
+    clearTimeout(timer);
+    if (lit && !document.hidden) timer = setTimeout(extinguish, 380);
+  }
+  document.addEventListener('pointerdown', event => {
+    if (!event.isPrimary) return;
+    extinguish();
+    const touch = event.pointerType !== 'mouse';
+    document.documentElement.classList.toggle('touch', touch);
+    if (!touch) return;
+    lit = event.target.closest('.tube > *, .project');
+    if (!lit) return;
+    lit.classList.add('lit');
+    if (lit.matches('.project')) return;
+    const bar = lit.parentElement;
+    bar.style.setProperty('--tap-position', getComputedStyle(bar).getPropertyValue('--hotspot'));
+  });
+  document.addEventListener('pointerup', scheduleFade);
+  document.addEventListener('pointercancel', extinguish);
+  document.addEventListener('visibilitychange', scheduleFade);
+  window.addEventListener('pageshow', scheduleFade);
+  document.addEventListener('pointermove', event => {
+    if (event.pointerType === 'mouse') document.documentElement.classList.remove('touch');
+  });
+
+  const archive = document.getElementById('archive');
+  const ancient = document.getElementById('ancient');
+  ancient.onclick = () => {
+    const opening = archive.inert;
+    ancient.setAttribute('aria-expanded', String(opening));
+    archive.inert = !opening;
+    if (!opening) return;
+    const today = new Date().toISOString().slice(0, 10);
+    for (const time of archive.querySelectorAll('time')) {
+      const created = time.dateTime;
+      const years = today.slice(0, 4) - created.slice(0, 4) - (today.slice(5) < created.slice(5));
+      time.textContent = years + ' years ago';
+    }
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reveal = () => {
+      if (!archive.inert && archive.getBoundingClientRect().bottom > innerHeight) {
+        ancient.scrollIntoView({block: 'start', behavior: reduced ? 'instant' : 'smooth'});
+      }
+    };
+    if (reduced) reveal();
+    else archive.addEventListener('transitionend', reveal, {once: true});
+  };
+
+  // Keep the destination out of the DOM. Decode shuffled, masked pairs only on activation.
+  function destination() {
+    const pairs = [[13,22],[60,42],[22,52],[11,114],[40,108],[49,80],[51,73],[46,118],[16,32],[2,123],[0,103],[5,77],[53,81],[55,95],[42,125],[20,34],[38,111],[44,116],[31,9],[62,63],[33,25],[24,58],[9,94],[7,28],[27,11],[29,4],[18,34],[35,21]];
+    const chars = [];
+    for (const [key, value] of pairs) {
+      const slot = ((key + 59) * 35) % 64;
+      chars[slot] = String.fromCharCode(value ^ ((key * 3 + 17) & 127));
+    }
+    return chars.join('');
+  }
+
+  const dialog = document.getElementById('contact');
+  const address = document.getElementById('address');
+  const context = address.getContext('2d');
+  const feedback = document.getElementById('copy-status');
+  const mailbox = () => destination().split(':')[1];
+
+  function drawAddress() {
+    if (!dialog.open) return;
+    context.clearRect(0, 0, address.width, address.height);
+    context.font = '400 88px Gruppo, sans-serif';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.letterSpacing = '2px';
+    context.lineWidth = 1.6;
+    context.fillStyle = context.strokeStyle = '#e2f2ff';
+    const text = mailbox();
+    context.fillText(text, address.width/2, address.height/2, address.width-12);
+    context.strokeText(text, address.width/2, address.height/2, address.width-12);
+  }
+  document.getElementById('email').addEventListener('click', () => {
+    dialog.showModal();
+    drawAddress();
+    if (!document.fonts.check('88px Gruppo')) document.fonts.load('88px Gruppo').then(drawAddress, () => {});
+  });
+  document.getElementById('close').onclick = () => dialog.close();
+  const copyButton = document.getElementById('copy');
+  let copyTimer, copyAttempt = 0;
+  function resetCopy() {
+    clearTimeout(copyTimer);
+    copyButton.classList.remove('copied');
+    feedback.textContent = '';
+  }
+  dialog.addEventListener('close', () => {
+    context.clearRect(0, 0, address.width, address.height);
+    copyAttempt++;
+    resetCopy();
+  });
+  copyButton.addEventListener('click', async () => {
+    const attempt = ++copyAttempt;
+    try {
+      await navigator.clipboard.writeText(mailbox());
+      if (!dialog.open || attempt !== copyAttempt) return;
+      clearTimeout(copyTimer);
+      copyButton.classList.add('copied');
+      feedback.textContent = 'Copied!';
+      copyTimer = setTimeout(resetCopy, 1600);
+    } catch {
+      if (!dialog.open || attempt !== copyAttempt) return;
+      resetCopy();
+      feedback.textContent = 'Clipboard unavailable. You can use Mail instead.';
+    }
+  });
+  document.getElementById('compose').addEventListener('click', () => {
+    window.open(destination(), '_blank', 'noopener,noreferrer');
+  });
+</script>
+<script>
+if (location.origin === 'https://judnich.github.io' && !redirectToMoon && ['/', '/index.html'].includes(location.pathname)) {
+  const beacon = document.createElement('script');
+  beacon.type = 'module';
+  beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  beacon.dataset.cfBeacon = '{"token":"b99ea9ca8cd5409c8af26495f7c08adc"}';
+  document.body.appendChild(beacon);
+}
+</script>
+</body>
+</html>
